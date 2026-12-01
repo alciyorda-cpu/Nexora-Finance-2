@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johemt Store</title>
+<link rel="stylesheet" href="styles.css"></head>
+<body>
+<div id="bgloop"><img id="bgimg" alt=""></div>
+<div id="app">
+  <header>
+    <h1 id="storeName">Johemt <span>Store</span></h1>
+    <button class="iconbtn" id="themeBtn" aria-label="Cambiar modo">🌙</button>
+    <button class="cartpill" id="cartBtn">🛒 Carrito <span class="badge" id="cartBadge">0</span></button>
+    <span class="chip hidden" id="userChip">👤</span>
+  </header>
+
+  <!-- AUTH -->
+  <section class="view" id="view-auth">
+    <div class="card">
+      <h2 style="margin:0">Entra a la tienda</h2>
+      <p class="muted">Primero crea tu cuenta o inicia sesión. Puedes entrar con tu correo o con tu número de Cuba.</p>
+      <div class="tabs"><button id="tabLogin" class="on">Iniciar sesión</button><button id="tabReg">Registrarme</button></div>
+      <div id="regFields" class="hidden">
+        <label>Tu nombre</label><input id="reg-name" placeholder="Ej: Johemt Hernández">
+      </div>
+      <label>Correo o teléfono de Cuba</label><input id="auth-id" placeholder="correo@ejemplo.com o 5XXXXXXX">
+      <p class="muted" style="margin:4px 0 0">Teléfono: 8 dígitos, puedes escribir +53 delante.</p>
+      <label>Contraseña</label><input id="auth-pass" type="password" placeholder="Mínimo 4 caracteres">
+      <button class="btn btn-red block" id="authBtn">Entrar</button>
+      <p class="muted center" id="authMsg"></p>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
+        <b>Apariencia</b>
+        <div class="tabs"><button id="modeWhite">☀️ Modo blanco</button><button id="modeDark">🌙 Modo oscuro</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORE -->
+  <section class="view" id="view-store">
+    <div class="card" style="padding:10px">
+      <input id="search" placeholder="🔍 Buscar productos..." style="margin:0">
+      <div class="chips" id="cats"></div>
+    </div>
+    <div id="emptyState" class="card hidden">
+      <h3 style="margin:0">La tienda está vacía</h3>
+      <p class="muted">Aquí van tus productos de verdad. Para agregarlos, entra al panel del dueño: toca 5 veces el nombre <b>Johemt Store</b> de arriba y pon tu clave de dueño. Ahí agregas nombre, precio en CUP, cantidad, categoría y fotos.</p>
+    </div>
+    <div class="grid" id="catalog"></div>
+  </section>
+
+  <!-- CART / CHECKOUT -->
+  <section class="view" id="view-cart">
+    <div class="card"><h2 style="margin:0">🛒 Mi pedido</h2><div id="cartItems"></div></div>
+    <div class="card" id="checkoutCard">
+      <h3 style="margin:0">¿Cómo pagas?</h3>
+      <div id="payOpts"></div>
+      <div class="card" style="background:var(--surface2)" id="payInfo"></div>
+      <label>Tu teléfono</label><input id="co-phone" placeholder="5XXXXXXX">
+      <label>Tu dirección de entrega</label><input id="co-address" placeholder="Calle, número, reparto, municipio, provincia">
+      <button class="btn btn-red block" id="sendOrder">Enviar pedido</button>
+      <p class="muted center" id="orderMsg"></p>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="view-profile">
+    <div class="card">
+      <h2 style="margin:0">Mi perfil</h2>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:10px">
+        <img class="avatar" id="profPhoto" src="" alt="Foto de perfil">
+        <div><button class="btn btn-black" id="btnPhoto">📷 Cambiar mi foto</button>
+        <p class="muted">La foto se achica sola en el teléfono para que suba bien, aunque pese varios MB.</p></div>
+      </div>
+      <input type="file" id="filePhoto" accept="image/*" class="hidden">
+      <label>Nombre</label><input id="prof-name">
+      <label>Correo</label><input id="prof-email" type="email">
+      <label>Teléfono de Cuba</label><input id="prof-phone">
+      <label>Provincia</label><select id="prof-province"></select>
+      <label>Dirección</label><input id="prof-address">
+      <button class="btn btn-red block" id="saveProfile">Guardar mis datos</button>
+      <p class="muted center" id="profMsg"></p>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
+        <b>Apariencia</b>
+        <div class="tabs"><button id="modeWhite2">☀️ Modo blanco</button><button id="modeDark2">🌙 Modo oscuro</button></div>
+      </div>
+      <button class="btn btn-soft block" id="logoutBtn">🚪 Cerrar sesión</button>
+    </div>
+    <div class="card"><h3 style="margin:0">Mis pedidos</h3><div id="myOrders"></div></div>
+  </section>
+
+  <!-- OWNER -->
+  <section class="view" id="view-owner">
+    <div class="card"><h2 style="margin:0">Panel del dueño</h2><p class="muted">Solo tú, Johemt. Aquí mandas en la tienda.</p>
+    <div class="tabs"><button class="otab on" data-tab="products">Productos</button><button class="otab" data-tab="orders">Pedidos</button><button class="otab" data-tab="clients">Clientes</button><button class="otab" data-tab="cobros">Cobros</button></div></div>
+    <div id="otab-products">
+      <div class="card"><button class="btn btn-black block" id="btnNewProduct" style="margin-top:0">＋ Agregar producto</button><div id="ownerProducts"></div></div>
+    </div>
+    <div id="otab-orders" class="hidden"><div class="card"><h3 style="margin:0">Pedidos</h3><div id="ownerOrders"></div></div></div>
+    <div id="otab-clients" class="hidden"><div class="card"><h3 style="margin:0">Clientes</h3><div id="ownerClients"></div></div></div>
+    <div id="otab-cobros" class="hidden"><div class="card"><h3 style="margin:0">Cobros — datos que ve el cliente al pagar</h3>
+      <label>Transfermóvil</label><textarea id="cob-tm"></textarea>
+      <label>Zelle (correo o teléfono)</label><textarea id="cob-zelle"></textarea>
+      <label>Efectivo al entregar</label><textarea id="cob-ef"></textarea>
+      <button class="btn btn-red block" id="saveCobros">Guardar datos de cobro</button>
+      <p class="muted center" id="cobMsg"></p>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:10px">
+        <h3 style="margin:0">Cambiar mi clave de dueño</h3>
+        <label>Clave actual</label><input id="pin-cur" type="password" inputmode="numeric" placeholder="••••">
+        <label>Clave nueva</label><input id="pin-new" type="password" inputmode="numeric" placeholder="Mínimo 4 dígitos">
+        <button class="btn btn-black block" id="savePin">Cambiar clave</button>
+        <p class="muted center" id="pinChangeMsg"></p>
+      </div>
+    </div></div>
+    <button class="btn btn-soft block" id="ownerExit">← Volver a la tienda</button>
+  </section>
+</div>
+
+<div id="bottombar"><span class="tot" id="bottomTotal">Total: 0 CUP</span><button class="btn btn-black" id="bottomView" style="margin:0">Ver mi pedido</button></div>
+
+<!-- FULLSCREEN VIEWER -->
+<div id="viewer">
+  <button class="close" id="vClose">✕</button>
+  <button class="nav prev" id="vPrev">‹</button>
+  <img id="vImg" alt="Foto del producto">
+  <button class="nav next" id="vNext">›</button>
+  <div class="dots" id="vDots"></div>
+  <div class="vinfo"><b id="vName"></b><br><span id="vPrice"></span><br>
+  <button class="btn btn-red" id="vAdd" style="margin-top:8px">🛒 | Agregar al carrito</button></div>
+</div>
+
+<!-- OWNER PIN -->
+<div class="modal" id="pinModal"><div class="box">
+  <h3 style="margin:0">Panel del dueño</h3>
+  <p class="muted">Pon tu clave de dueño para entrar.</p>
+  <label>Clave</label><input id="pinInput" type="password" inputmode="numeric" placeholder="••••">
+  <button class="btn btn-red block" id="pinBtn">Entrar al panel</button>
+  <p class="muted center" id="pinMsg"></p>
+  <button class="btn btn-soft block" id="pinCancel">Cancelar</button>
+</div></div>
+
+<!-- PRODUCT FORM -->
+<div class="modal" id="prodModal"><div class="box">
+  <h3 style="margin:0" id="prodTitle">Agregar producto</h3>
+  <input type="hidden" id="prod-id">
+  <label>Nombre</label><input id="prod-name" placeholder="Ej: Linterna LED">
+  <label>Precio (CUP)</label><input id="prod-price" type="number" min="0" placeholder="Ej: 850">
+  <label>Cantidad en stock</label><input id="prod-stock" type="number" min="0" placeholder="Ej: 10">
+  <label>Categoría</label><select id="prod-cat"></select>
+  <label>Descripción</label><input id="prod-desc" placeholder="Opcional">
+  <label>Fotos (hasta 8, JPG o PNG)</label>
+  <button class="btn btn-soft block" id="btnProdPhotos" style="margin-top:0">📷 Agregar fotos</button>
+  <input type="file" id="fileProdPhotos" accept="image/*" multiple class="hidden">
+  <div class="thumbs" id="prodThumbs"></div>
+  <p class="muted">Toca una foto para quitarla. La primera foto es la portada que se ve en la tarjeta y en el fondo.</p>
+  <button class="btn btn-red block" id="saveProd">Guardar producto</button>
+  <button class="btn btn-soft block" id="prodCancel">Cancelar</button>
+</div></div>
+
+<script src="app.js"></script>
+</body></html>
