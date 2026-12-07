@@ -53,6 +53,17 @@ satélites Starlink están sobre el horizonte en ese momento (elevación mayor
 de 10°), con su elevación, dirección, distancia y altura. Necesita internet
 para descargar el catálogo; sin conexión avisa y no muestra datos viejos.
 
+## Novedades v1.3
+
+El escáner Starlink ahora funciona **sin internet**: el catálogo Starlink
+(10.569 satélites, del 7 dic 2026) viene incluido en la app y el escaneo se
+hace entero en el teléfono con tu posición GPS. La pantalla muestra la fecha
+de los datos y su antigüedad; si tienen más de 3 días, avisa que las
+posiciones son aproximadas. El botón **Actualizar catálogo** descarga uno
+nuevo solo cuando hay internet, y como mucho una vez cada 2 horas, que es lo
+que permite CelesTrak para el mismo catálogo (si lo intentas antes, te dice
+cuánto falta).
+
 ## Uso
 
 1. Instala el APK y concede el permiso de ubicación cuando lo pida.

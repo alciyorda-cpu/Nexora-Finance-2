@@ -18,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import java.io.BufferedReader
+import java.io.File
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
@@ -27,7 +28,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 import kotlin.math.PI
-import kotlin.math.acos
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -35,8 +35,9 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 // Escáner de satélites Starlink visibles sobre tu posición.
-// Descarga el catálogo Starlink actual (TLE) de CelesTrak y calcula, con tu
-// ubicación GPS, qué satélites están sobre el horizonte en este momento.
+// Funciona SIN internet: usa el catálogo Starlink guardado en el teléfono
+// (archivo starlink.tle, incluido en la app y actualizable cuando hay
+// conexión). Las posiciones se calculan en el teléfono con tu ubicación GPS.
 
 private data class Tle(
     val name: String,
@@ -65,11 +66,23 @@ class StarlinkActivity : Activity() {
 
     private lateinit var locationText: TextView
     private lateinit var statusText: TextView
+    private lateinit var catalogText: TextView
     private lateinit var countText: TextView
     private lateinit var resultsContainer: LinearLayout
     private lateinit var scanButton: Button
+    private lateinit var updateButton: Button
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var cachedTles: List<Tle>? = null
+    private var cachedNewestEpoch: Long = 0L
+
+    companion object {
+        private const val CATALOG_FILE = "starlink.tle"
+        private const val PREFS = "starlink_prefs"
+        private const val KEY_CATALOG_TIME = "catalog_time"
+        // CelesTrak solo permite descargar el mismo catálogo una vez cada 2 horas
+        private const val MIN_UPDATE_INTERVAL_MS = 2L * 60 * 60 * 1000
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -77,9 +90,11 @@ class StarlinkActivity : Activity() {
 
         locationText = findViewById(R.id.locationText)
         statusText = findViewById(R.id.statusText)
+        catalogText = findViewById(R.id.catalogText)
         countText = findViewById(R.id.countText)
         resultsContainer = findViewById(R.id.resultsContainer)
         scanButton = findViewById(R.id.scanButton)
+        updateButton = findViewById(R.id.updateButton)
 
         if (intent.hasExtra("lat") && intent.hasExtra("lon")) {
             lat = intent.getDoubleExtra("lat", 0.0)
@@ -91,7 +106,21 @@ class StarlinkActivity : Activity() {
         }
 
         scanButton.setOnClickListener { scan() }
+        updateButton.setOnClickListener { updateCatalog() }
         findViewById<Button>(R.id.backButton).setOnClickListener { finish() }
+
+        // Carga el catálogo guardado en segundo plano para mostrar su fecha
+        Thread {
+            try {
+                val tles = loadTles()
+                mainHandler.post { showCatalogInfo(tles.size) }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    catalogText.text = "No se pudo cargar el catálogo guardado."
+                    catalogText.setTextColor(Color.parseColor("#FF5252"))
+                }
+            }
+        }.start()
     }
 
     private fun showLocation() {
@@ -139,65 +168,28 @@ class StarlinkActivity : Activity() {
         }
     }
 
-    private fun scan() {
-        if (lat == null || lon == null) {
-            Toast.makeText(this, "Espera a tener ubicación GPS para escanear", Toast.LENGTH_LONG).show()
-            return
-        }
-        scanButton.isEnabled = false
-        statusText.text = "Descargando catálogo Starlink…"
-        statusText.setTextColor(Color.parseColor("#9FB3D9"))
-        countText.text = ""
-        resultsContainer.removeAllViews()
-
-        val myLat = lat!!
-        val myLon = lon!!
-        val myAltKm = altM / 1000.0
-
-        Thread {
-            try {
-                val tles = downloadTles()
-                val visible = computeVisible(tles, myLat, myLon, myAltKm, System.currentTimeMillis())
-                mainHandler.post { showResults(tles.size, visible) }
-            } catch (e: Exception) {
-                mainHandler.post {
-                    scanButton.isEnabled = true
-                    statusText.text = "No se pudo descargar el catálogo Starlink. Revisa tu conexión a internet e inténtalo de nuevo."
-                    statusText.setTextColor(Color.parseColor("#FF5252"))
-                }
+    // Catálogo: primero la copia actualizada guardada en el teléfono;
+    // si no hay, el catálogo incluido en la app. Sin internet en ningún caso.
+    private fun loadTles(): List<Tle> {
+        cachedTles?.let { return it }
+        val lines: List<String> = try {
+            val f = File(filesDir, CATALOG_FILE)
+            if (f.exists() && f.length() > 1000) {
+                f.readLines()
+            } else {
+                assets.open(CATALOG_FILE).bufferedReader().readLines()
             }
-        }.start()
+        } catch (e: Exception) {
+            assets.open(CATALOG_FILE).bufferedReader().readLines()
+        }
+        val tles = parseTles(lines)
+        if (tles.isEmpty()) throw RuntimeException("Catálogo vacío")
+        cachedTles = tles
+        cachedNewestEpoch = tles.maxOf { it.epochMillis }
+        return tles
     }
 
-    private fun downloadTles(): List<Tle> {
-        // Dos direcciones del mismo catálogo oficial (CelesTrak): si una falla se prueba la otra
-        val urls = listOf(
-            "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle",
-            "https://celestrak.org/NORAD/elements/starlink.txt"
-        )
-        var lastError: Exception? = null
-        for (u in urls) {
-            try {
-                return downloadFrom(u)
-            } catch (e: Exception) {
-                lastError = e
-            }
-        }
-        throw lastError ?: RuntimeException("Sin catálogo")
-    }
-
-    private fun downloadFrom(urlStr: String): List<Tle> {
-        val url = URL(urlStr)
-        val conn = url.openConnection() as HttpURLConnection
-        conn.connectTimeout = 30000
-        conn.readTimeout = 60000
-        conn.setRequestProperty("User-Agent", "GPS-Tracker-Starlink-Scanner/1.0")
-        conn.connect()
-        if (conn.responseCode != HttpURLConnection.HTTP_OK) {
-            throw RuntimeException("HTTP ${conn.responseCode}")
-        }
-        val lines = BufferedReader(InputStreamReader(conn.inputStream)).readLines()
-        conn.disconnect()
+    private fun parseTles(lines: List<String>): List<Tle> {
         val out = ArrayList<Tle>()
         var i = 0
         while (i + 2 < lines.size) {
@@ -215,8 +207,116 @@ class StarlinkActivity : Activity() {
                 i += 1
             }
         }
-        if (out.isEmpty()) throw RuntimeException("Catálogo vacío")
         return out
+    }
+
+    private fun showCatalogInfo(total: Int) {
+        val dateFmt = SimpleDateFormat("d MMM yyyy, HH:mm", Locale("es", "ES"))
+        dateFmt.timeZone = TimeZone.getTimeZone("UTC")
+        val dateStr = dateFmt.format(Date(cachedNewestEpoch))
+        val ageHours = (System.currentTimeMillis() - cachedNewestEpoch) / 3600000.0
+        val ageStr = if (ageHours < 48) {
+            "hace ${ageHours.toInt()} h"
+        } else {
+            "hace ${(ageHours / 24).toInt()} días"
+        }
+        catalogText.text = "Catálogo: $total satélites · datos del $dateStr UTC ($ageStr)"
+        catalogText.setTextColor(
+            if (ageHours > 72) Color.parseColor("#FFC400") else Color.parseColor("#9FB3D9")
+        )
+    }
+
+    private fun scan() {
+        if (lat == null || lon == null) {
+            Toast.makeText(this, "Espera a tener ubicación GPS para escanear", Toast.LENGTH_LONG).show()
+            return
+        }
+        scanButton.isEnabled = false
+        statusText.text = "Calculando satélites sobre ti… (sin internet)"
+        statusText.setTextColor(Color.parseColor("#9FB3D9"))
+        countText.text = ""
+        resultsContainer.removeAllViews()
+
+        val myLat = lat!!
+        val myLon = lon!!
+        val myAltKm = altM / 1000.0
+
+        Thread {
+            try {
+                val tles = loadTles()
+                val visible = computeVisible(tles, myLat, myLon, myAltKm, System.currentTimeMillis())
+                mainHandler.post { showResults(tles.size, visible) }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    scanButton.isEnabled = true
+                    statusText.text = "No se pudo cargar el catálogo guardado."
+                    statusText.setTextColor(Color.parseColor("#FF5252"))
+                }
+            }
+        }.start()
+    }
+
+    // Actualizar el catálogo: solo con internet, y como mucho una vez cada
+    // 2 horas, que es lo que permite CelesTrak para el mismo catálogo.
+    private fun updateCatalog() {
+        val prefs = getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val lastUpdate = prefs.getLong(KEY_CATALOG_TIME, 0L)
+        val sinceLast = System.currentTimeMillis() - lastUpdate
+        if (sinceLast < MIN_UPDATE_INTERVAL_MS) {
+            val mins = (MIN_UPDATE_INTERVAL_MS - sinceLast) / 60000
+            Toast.makeText(
+                this,
+                "El catálogo ya está actualizado. CelesTrak solo deja descargar cada 2 horas (faltan $mins min).",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+        updateButton.isEnabled = false
+        statusText.text = "Descargando catálogo nuevo…"
+        statusText.setTextColor(Color.parseColor("#9FB3D9"))
+        Thread {
+            try {
+                val lines = downloadFrom("https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle")
+                val tles = parseTles(lines)
+                if (tles.isEmpty()) throw RuntimeException("Catálogo vacío")
+                File(filesDir, CATALOG_FILE).writeText(lines.joinToString("\n"))
+                prefs.edit().putLong(KEY_CATALOG_TIME, System.currentTimeMillis()).apply()
+                cachedTles = tles
+                cachedNewestEpoch = tles.maxOf { it.epochMillis }
+                mainHandler.post {
+                    updateButton.isEnabled = true
+                    showCatalogInfo(tles.size)
+                    statusText.text = "Catálogo actualizado: ${tles.size} satélites. Ya puedes escanear sin internet."
+                    statusText.setTextColor(Color.parseColor("#00E676"))
+                }
+            } catch (e: Exception) {
+                mainHandler.post {
+                    updateButton.isEnabled = true
+                    val msg = e.message ?: ""
+                    statusText.text = if (msg.contains("403")) {
+                        "CelesTrak te bloqueó temporalmente (solo permite descargar cada 2 horas). Se sigue usando el catálogo guardado."
+                    } else {
+                        "No se pudo actualizar (revisa tu internet). Se sigue usando el catálogo guardado."
+                    }
+                    statusText.setTextColor(Color.parseColor("#FFC400"))
+                }
+            }
+        }.start()
+    }
+
+    private fun downloadFrom(urlStr: String): List<String> {
+        val url = URL(urlStr)
+        val conn = url.openConnection() as HttpURLConnection
+        conn.connectTimeout = 30000
+        conn.readTimeout = 60000
+        conn.setRequestProperty("User-Agent", "GPS-Tracker-Starlink-Scanner/1.0")
+        conn.connect()
+        if (conn.responseCode != HttpURLConnection.HTTP_OK) {
+            throw RuntimeException("HTTP ${conn.responseCode}")
+        }
+        val lines = BufferedReader(InputStreamReader(conn.inputStream)).readLines()
+        conn.disconnect()
+        return lines
     }
 
     private fun parseTle(name: String, l1: String, l2: String): Tle {
@@ -339,7 +439,9 @@ class StarlinkActivity : Activity() {
     private fun showResults(total: Int, visible: List<VisibleSat>) {
         scanButton.isEnabled = true
         val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
-        statusText.text = "Último escaneo: $time  •  Catálogo: $total satélites"
+        val ageHours = (System.currentTimeMillis() - cachedNewestEpoch) / 3600000.0
+        statusText.text = "Último escaneo: $time  •  Catálogo: $total satélites" +
+            if (ageHours > 72) "  •  Datos de hace más de 3 días: las posiciones son aproximadas." else ""
         statusText.setTextColor(Color.parseColor("#9FB3D9"))
         countText.text = if (visible.isEmpty()) {
             "Ningún Starlink sobre el horizonte ahora mismo. Prueba de nuevo en unos minutos."

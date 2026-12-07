@@ -36,6 +36,15 @@
             android:textSize="14sp"
             android:textColor="#FFFFFF" />
 
+        <TextView
+            android:id="@+id/catalogText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Catálogo: cargando…"
+            android:textSize="13sp"
+            android:textColor="#9FB3D9" />
+
         <Button
             android:id="@+id/scanButton"
             android:layout_width="match_parent"
@@ -52,7 +61,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="Pulsa Escanear para descargar el catálogo Starlink actual y calcular cuáles están sobre ti. Necesita internet."
+            android:text="Funciona sin internet: usa el catálogo Starlink guardado en el teléfono y calcula cuáles están sobre ti con tu posición GPS."
             android:textSize="13sp"
             android:textColor="#9FB3D9" />
 
@@ -71,6 +80,17 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/updateButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/btn_starlink"
+            android:text="ACTUALIZAR CATÁLOGO"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#00E5FF" />
 
         <Button
             android:id="@+id/backButton"
