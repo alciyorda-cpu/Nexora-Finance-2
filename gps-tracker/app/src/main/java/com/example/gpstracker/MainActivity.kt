@@ -4,7 +4,9 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.location.GnssStatus
 import android.location.Location
 import android.location.LocationListener
@@ -12,11 +14,11 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.Gravity
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
-import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import java.util.Locale
@@ -44,6 +46,7 @@ class Tracker(ctx: Context, private val onUpdate: () -> Unit) {
     var sats: List<Sat> = emptyList()
 
     private var last: Location? = null
+    var lastLocation: Location? = null
     private var movingMs = 0L
 
     private fun notifyUpdate() {
@@ -81,6 +84,7 @@ class Tracker(ctx: Context, private val onUpdate: () -> Unit) {
         accuracyM = if (loc.hasAccuracy()) loc.accuracy else null
         val prev = last
         last = loc
+        lastLocation = loc
 
         // Velocidad: la del GPS (efecto Doppler, más precisa) o calculada
         var ms = when {
@@ -144,6 +148,7 @@ class MainActivity : Activity() {
     private lateinit var startButton: Button
     private lateinit var satsText: TextView
     private lateinit var satsContainer: LinearLayout
+    private lateinit var modeButtons: Map<Mode, Button>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -161,17 +166,13 @@ class MainActivity : Activity() {
         satsText = findViewById(R.id.satsText)
         satsContainer = findViewById(R.id.satsContainer)
 
-        val modeGroup = findViewById<RadioGroup>(R.id.modeGroup)
-        modeGroup.setOnCheckedChangeListener { _, checkedId ->
-            mode = when (checkedId) {
-                R.id.modeBike -> Mode.BIKE
-                R.id.modeMoto -> Mode.MOTO
-                R.id.modeCar -> Mode.CAR
-                else -> Mode.WALK
-            }
-            tracker.reset()
-            updateUi()
-        }
+        modeButtons = mapOf(
+            Mode.WALK to findViewById(R.id.modeWalk),
+            Mode.BIKE to findViewById(R.id.modeBike),
+            Mode.MOTO to findViewById(R.id.modeMoto),
+            Mode.CAR to findViewById(R.id.modeCar)
+        )
+        modeButtons.forEach { (m, b) -> b.setOnClickListener { setMode(m) } }
 
         startButton.setOnClickListener {
             if (tracker.running) {
@@ -190,7 +191,37 @@ class MainActivity : Activity() {
             updateUi()
         }
 
+        findViewById<Button>(R.id.starlinkButton).setOnClickListener {
+            val intent = Intent(this, StarlinkActivity::class.java)
+            tracker.lastLocation?.let {
+                intent.putExtra("lat", it.latitude)
+                intent.putExtra("lon", it.longitude)
+                intent.putExtra("alt", it.altitude)
+            }
+            startActivity(intent)
+        }
+
+        updateModeButtons()
         updateUi()
+    }
+
+    private fun setMode(m: Mode) {
+        mode = m
+        tracker.reset()
+        updateModeButtons()
+        updateUi()
+    }
+
+    private fun updateModeButtons() {
+        modeButtons.forEach { (m, b) ->
+            if (m == mode) {
+                b.setBackgroundResource(R.drawable.btn_mode_selected)
+                b.setTextColor(Color.parseColor("#06202B"))
+            } else {
+                b.setBackgroundResource(R.drawable.btn_mode)
+                b.setTextColor(Color.parseColor("#B0BEC5"))
+            }
+        }
     }
 
     private fun hasPermission(): Boolean {
@@ -221,12 +252,27 @@ class MainActivity : Activity() {
 
     private fun updateUi() {
         speedText.text = String.format(Locale.US, "%.1f", tracker.speedKmh)
-        progressBar.progress =
-            ((tracker.speedKmh.toFloat() / mode.maxKmh).coerceIn(0f, 1f) * 100).toInt()
+        // La velocidad cambia de color según lo cerca que esté del máximo del modo
+        val ratio = (tracker.speedKmh.toFloat() / mode.maxKmh).coerceIn(0f, 1f)
+        speedText.setTextColor(
+            when {
+                ratio >= 0.85f -> Color.parseColor("#FF5252")
+                ratio >= 0.6f -> Color.parseColor("#FFC400")
+                else -> Color.parseColor("#00E676")
+            }
+        )
+        progressBar.progress = (ratio * 100).toInt()
         maxText.text = String.format(Locale.US, "%.1f km/h", tracker.maxKmh)
         avgText.text = String.format(Locale.US, "%.1f km/h", tracker.avgKmh)
         distText.text = String.format(Locale.US, "%.2f km", tracker.distanceM / 1000)
-        startButton.text = if (tracker.running) "Detener" else "Iniciar"
+
+        if (tracker.running) {
+            startButton.text = "DETENER"
+            startButton.setBackgroundResource(R.drawable.btn_stop)
+        } else {
+            startButton.text = "INICIAR"
+            startButton.setBackgroundResource(R.drawable.btn_start)
+        }
 
         val used = tracker.sats.count { it.used }
         satsText.text =
@@ -235,10 +281,38 @@ class MainActivity : Activity() {
 
         satsContainer.removeAllViews()
         for (s in tracker.sats) {
-            val row = TextView(this)
-            row.text = "${s.constellation} #${s.id}    ${s.cn0.toInt()} dB-Hz    " +
-                if (s.used) "✔ en uso" else "—"
-            row.setPadding(0, 6, 0, 6)
+            val row = LinearLayout(this)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.setPadding(0, 8, 0, 8)
+
+            val name = TextView(this)
+            name.text = "${s.constellation} #${s.id}"
+            name.setTextColor(Color.WHITE)
+            name.textSize = 14f
+            name.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            row.addView(name)
+
+            val signal = TextView(this)
+            signal.text = "${s.cn0.toInt()} dB-Hz"
+            signal.setTextColor(Color.parseColor("#00E5FF"))
+            signal.textSize = 14f
+            signal.gravity = Gravity.CENTER
+            signal.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            row.addView(signal)
+
+            val status = TextView(this)
+            if (s.used) {
+                status.text = "● EN USO"
+                status.setTextColor(Color.parseColor("#00E676"))
+            } else {
+                status.text = "—"
+                status.setTextColor(Color.parseColor("#5A6B8C"))
+            }
+            status.textSize = 14f
+            status.gravity = Gravity.END
+            status.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            row.addView(status)
+
             satsContainer.addView(row)
         }
     }

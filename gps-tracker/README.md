@@ -38,6 +38,21 @@ satélites — pero con la pantalla hecha con vistas nativas de Android, para
 que el proyecto compile sin descargar las librerías pesadas de Compose y el
 APK salga ligero.
 
+## Novedades v1.1
+
+Diseño oscuro llamativo: fondo azul degradado, velocidad gigante que cambia
+de color (verde, ámbar y rojo según lo cerca que estés del máximo del modo),
+tarjetas para Máx / Prom / Dist, botones de modo en pastilla cian y botón
+grande verde de Iniciar que se vuelve rojo al Detener.
+
+## Novedades v1.2
+
+Botón **Escáner de satélites Starlink**: abre una pantalla que descarga el
+catálogo Starlink actual de CelesTrak y calcula, con tu posición GPS, qué
+satélites Starlink están sobre el horizonte en ese momento (elevación mayor
+de 10°), con su elevación, dirección, distancia y altura. Necesita internet
+para descargar el catálogo; sin conexión avisa y no muestra datos viejos.
+
 ## Uso
 
 1. Instala el APK y concede el permiso de ubicación cuando lo pida.

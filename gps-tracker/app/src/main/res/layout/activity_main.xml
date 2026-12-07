@@ -1,167 +1,263 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_gradient">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp"
+        android:padding="20dp"
         android:gravity="center_horizontal">
 
-        <RadioGroup
-            android:id="@+id/modeGroup"
+        <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="GPS TRACKER"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.35"
+            android:textColor="#00E5FF" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Velocímetro en tiempo real"
+            android:textSize="12sp"
+            android:textColor="#9FB3D9" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
             android:orientation="horizontal">
 
-            <RadioButton
+            <Button
                 android:id="@+id/modeWalk"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/btn_mode_selected"
                 android:text="Caminando"
                 android:textSize="12sp"
-                android:checked="true" />
+                android:textColor="#06202B" />
 
-            <RadioButton
+            <Button
                 android:id="@+id/modeBike"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/btn_mode"
                 android:text="Bicicleta"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textColor="#B0BEC5" />
 
-            <RadioButton
+            <Button
                 android:id="@+id/modeMoto"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/btn_mode"
                 android:text="Moto"
-                android:textSize="12sp" />
+                android:textSize="12sp"
+                android:textColor="#B0BEC5" />
 
-            <RadioButton
+            <Button
                 android:id="@+id/modeCar"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:background="@drawable/btn_mode"
                 android:text="Auto"
-                android:textSize="12sp" />
-        </RadioGroup>
+                android:textSize="12sp"
+                android:textColor="#B0BEC5" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/speedText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="28dp"
             android:text="0.0"
-            android:textSize="72sp" />
+            android:textSize="96sp"
+            android:textStyle="bold"
+            android:textColor="#00E676" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="km/h" />
+            android:text="km/h"
+            android:textSize="18sp"
+            android:textColor="#9FB3D9" />
 
         <ProgressBar
             android:id="@+id/progressBar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_height="14dp"
+            android:layout_marginTop="12dp"
             android:max="100"
-            android:progress="0" />
+            android:progress="0"
+            android:progressDrawable="@drawable/progress_bar" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="20dp"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginEnd="4dp"
                 android:orientation="vertical"
-                android:gravity="center_horizontal">
+                android:gravity="center_horizontal"
+                android:background="@drawable/card_bg"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Máx" />
+                    android:text="MÁX"
+                    android:textSize="12sp"
+                    android:letterSpacing="0.2"
+                    android:textColor="#9FB3D9" />
 
                 <TextView
                     android:id="@+id/maxText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:text="0.0 km/h"
-                    android:textSize="16sp" />
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
                 android:orientation="vertical"
-                android:gravity="center_horizontal">
+                android:gravity="center_horizontal"
+                android:background="@drawable/card_bg"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Prom" />
+                    android:text="PROM"
+                    android:textSize="12sp"
+                    android:letterSpacing="0.2"
+                    android:textColor="#9FB3D9" />
 
                 <TextView
                     android:id="@+id/avgText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:text="0.0 km/h"
-                    android:textSize="16sp" />
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
             </LinearLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:layout_marginStart="4dp"
                 android:orientation="vertical"
-                android:gravity="center_horizontal">
+                android:gravity="center_horizontal"
+                android:background="@drawable/card_bg"
+                android:paddingTop="14dp"
+                android:paddingBottom="14dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Dist" />
+                    android:text="DIST"
+                    android:textSize="12sp"
+                    android:letterSpacing="0.2"
+                    android:textColor="#9FB3D9" />
 
                 <TextView
                     android:id="@+id/distText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:text="0.00 km"
-                    android:textSize="16sp" />
+                    android:textSize="17sp"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF" />
             </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="24dp"
             android:orientation="horizontal"
             android:gravity="center_horizontal">
 
             <Button
                 android:id="@+id/startButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:text="Iniciar" />
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/btn_start"
+                android:text="INICIAR"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF" />
 
             <Button
                 android:id="@+id/resetButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Reiniciar" />
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/btn_reset"
+                android:text="REINICIAR"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/starlinkButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/btn_starlink"
+            android:text="ESCANEAR SATÉLITES STARLINK"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#00E5FF" />
 
         <TextView
             android:id="@+id/satsText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Satélites: 0 en uso / 0 visibles" />
+            android:layout_marginTop="24dp"
+            android:text="Satélites: 0 en uso / 0 visibles"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF" />
 
         <LinearLayout
             android:id="@+id/satsContainer"
