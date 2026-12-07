@@ -191,6 +191,16 @@ class MainActivity : Activity() {
             updateUi()
         }
 
+        findViewById<Button>(R.id.internetButton).setOnClickListener {
+            val intent = Intent(this, InternetSatsActivity::class.java)
+            tracker.lastLocation?.let {
+                intent.putExtra("lat", it.latitude)
+                intent.putExtra("lon", it.longitude)
+                intent.putExtra("alt", it.altitude)
+            }
+            startActivity(intent)
+        }
+
         findViewById<Button>(R.id.starlinkButton).setOnClickListener {
             val intent = Intent(this, StarlinkActivity::class.java)
             tracker.lastLocation?.let {

@@ -64,6 +64,17 @@ nuevo solo cuando hay internet, y como mucho una vez cada 2 horas, que es lo
 que permite CelesTrak para el mismo catálogo (si lo intentas antes, te dice
 cuánto falta).
 
+## Novedades v1.4
+
+Botón **Satélites de internet**: escanea sin internet los satélites que
+brindan internet (Starlink, OneWeb, Iridium y Globalstar, con sus catálogos
+del 7 dic 2026 incluidos en la app) y te dice cuáles están sobre ti y qué
+necesitarías para usarlos. Ojo, y esto va en serio: el teléfono **no** se
+puede conectar directo a estos satélites, necesitan su antena y un plan de
+pago. Lo que sí puedes hacer es buscar el WiFi de una antena Starlink
+encendida cerca de ti con el botón **Buscar WiFi Starlink cercano** y
+conectarte a ese WiFi con su contraseña.
+
 ## Uso
 
 1. Instala el APK y concede el permiso de ubicación cuando lo pida.
